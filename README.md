@@ -2,6 +2,8 @@
 
 # Dialectic | AI Debate Simulator
 
+[![CI checks](https://github.com/regvedpande/ai-debate-simulator/actions/workflows/ci-checks.yml/badge.svg)](https://github.com/regvedpande/ai-debate-simulator/actions/workflows/ci-checks.yml)
+
 `Python` &nbsp; `Flask` &nbsp; `Gemini API`
 
 A focused argument lab that presents contrasting AI-generated perspectives across three rounds. The Flask UI and command-line interface share the same debate engine.
