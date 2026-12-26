@@ -1,45 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Debate Simulator</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dialectic — AI Debate Simulator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>AI-Powered Debate Simulator</h1>
-            <p>Watch AI personas battle it out!</p>
-        </header>
-
-        <form method="POST" class="input-form">
-            <input type="text" id="topic" name="topic" placeholder="Enter a debate topic..." required>
-            <button type="submit" class="btn">Start Debate</button>
-        </form>
-
-        <div id="loading" class="loading hidden">Generating Debate...</div>
-
-        {% if topic %}
-            <section class="debate-container">
-                <h2 class="topic-title">{{ topic }}</h2>
-                <div class="debate-grid">
-                    {% for speaker, argument in debate %}
-                        <div class="argument-card {{ speaker.lower() }}">
-                            <h3>Round {{ loop.index0 // 2 + 1 }} - {{ speaker }}</h3>
-                            <p>{{ argument }}</p>
-                        </div>
-                    {% endfor %}
-                </div>
-            </section>
-        {% endif %}
-    </div>
-
-    <script>
-        document.querySelector('form').addEventListener('submit', function() {
-            document.getElementById('loading').classList.remove('hidden');
-        });
-    </script>
+  <main class="container">
+    <header>
+      <p class="eyebrow">DIALECTIC / ARGUMENT LAB</p>
+      <h1>Two perspectives.<br>One question.</h1>
+      <p>Explore the strongest contrasting arguments on a topic through a three-round AI-generated debate.</p>
+    </header>
+    <form method="POST" class="input-form">
+      <label for="topic">Debate topic</label>
+      <div class="input-row">
+        <input id="topic" name="topic" value="{{ topic }}" placeholder="Should AI be used in education?" maxlength="300" required>
+        <button type="submit" class="btn">Start debate</button>
+      </div>
+    </form>
+    <div id="loading" role="status" hidden>Generating perspectives… this may take a moment.</div>
+    {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+    {% if debate %}
+      <section aria-labelledby="topic-title">
+        <h2 id="topic-title">{{ topic }}</h2>
+        <div class="debate-grid">
+          {% for speaker, argument in debate %}
+          <article class="argument-card {{ speaker.lower() }}">
+            <p class="round">ROUND {{ loop.index0 // 2 + 1 }}</p>
+            <h3>{{ speaker }}</h3>
+            <p>{{ argument }}</p>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+    <footer>AI-generated arguments are starting points for critical thinking, not verified facts.</footer>
+  </main>
+  <script>
+    document.querySelector('form').addEventListener('submit', () => {
+      document.getElementById('loading').hidden = false;
+      document.querySelector('button').disabled = true;
+    });
+    window.addEventListener('pageshow', () => {
+      document.getElementById('loading').hidden = true;
+      document.querySelector('button').disabled = false;
+    });
+  </script>
 </body>
 </html>

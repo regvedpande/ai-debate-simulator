@@ -1,57 +1,58 @@
+"""Gemini debate orchestration shared by the CLI and Flask interface."""
+import os
 import requests
-import json
 
-# Gemini API setup
-API_KEY = ""
-URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
+
+class DebateError(RuntimeError):
+    """A user-facing, credential-safe error."""
+
 
 def generate_argument(topic, persona, previous_argument=None):
-    headers = {"Content-Type": "application/json"}
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise DebateError("Set GEMINI_API_KEY to generate a live debate.")
+    model = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    prompt = f"Present a reasoned 50–100 word argument as a {persona} about: {topic}"
     if previous_argument:
-        prompt = f"You are a {persona} AI. Respond concisely (50-100 words) to this argument about '{topic}': '{previous_argument}'"
-    else:
-        prompt = f"You are a {persona} AI. Provide a concise argument (50-100 words) about: {topic}"
-    data = {
-        "contents": [{
-            "parts": [{"text": prompt}]
-        }]
-    }
-    
+        prompt += f"\nRespond to the previous argument: {previous_argument}"
     try:
-        response = requests.post(f"{URL}?key={API_KEY}", headers=headers, json=data)
+        response = requests.post(
+            url,
+            headers={"x-goog-api-key": api_key},
+            json={"contents": [{"parts": [{"text": prompt}]}]},
+            timeout=30,
+        )
         response.raise_for_status()
-        result = response.json()
-        return result["candidates"][0]["content"]["parts"][0]["text"]
-    except requests.exceptions.RequestException as e:
-        return f"Error: {str(e)}"
-    except (KeyError, IndexError):
-        return "Error: Unexpected response format from API"
+        parts = response.json()["candidates"][0]["content"]["parts"]
+        output = " ".join(part["text"] for part in parts if part.get("text"))
+        if not output.strip():
+            raise DebateError("The model returned no text. Try a different topic.")
+        return output
+    except requests.RequestException:
+        raise DebateError("The model request failed. Check your configuration and try again.") from None
+    except (KeyError, IndexError, TypeError, ValueError):
+        raise DebateError("The model returned an unexpected response.") from None
+
 
 def run_debate(topic, rounds=3):
-    optimist = "confident optimist"
-    skeptic = "critical skeptic"
+    topic = topic.strip()
+    if not topic or len(topic) > 300:
+        raise DebateError("Enter a topic between 1 and 300 characters.")
+    if not isinstance(rounds, int) or not 1 <= rounds <= 5:
+        raise DebateError("Choose between one and five rounds.")
     debate = []
-    
-    # Round 1: Opening arguments
-    opt_arg = generate_argument(topic, optimist)
-    debate.append(("Optimist", opt_arg))
-    skep_arg = generate_argument(topic, skeptic)
-    debate.append(("Skeptic", skep_arg))
-    
-    # Subsequent rounds: Responses
-    for _ in range(rounds - 1):
-        opt_arg = generate_argument(topic, optimist, skep_arg)
-        debate.append(("Optimist", opt_arg))
-        skep_arg = generate_argument(topic, skeptic, opt_arg)
-        debate.append(("Skeptic", skep_arg))
-    
+    previous = None
+    for _ in range(rounds):
+        for speaker, persona in (("Optimist", "confident optimist"), ("Skeptic", "critical skeptic")):
+            previous = generate_argument(topic, persona, previous)
+            debate.append((speaker, previous))
     return debate
 
+
 if __name__ == "__main__":
-    topic = input("Enter a debate topic: ")
-    print(f"\nDebate Topic: {topic}\n")
-    debate = run_debate(topic)
-    for i, (speaker, argument) in enumerate(debate, 1):
-        round_num = (i + 1) // 2
-        print(f"Round {round_num} - {speaker}:")
-        print(f"{argument}\n")
+    try:
+        for i, (speaker, argument) in enumerate(run_debate(input("Enter a debate topic: "))):
+            print(f"\nRound {i // 2 + 1} — {speaker}\n{argument}")
+    except DebateError as exc:
+        raise SystemExit(str(exc)) from None

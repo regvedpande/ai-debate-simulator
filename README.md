@@ -1,93 +1,44 @@
-# AI Debate Simulator
+# Dialectic | AI Debate Simulator
 
-*Generate dynamic debates between an optimist and a skeptic using the Gemini API.*
+**Python · Flask · Gemini API**
 
-## Overview
+A focused argument lab that presents contrasting AI-generated perspectives across three rounds. The Flask UI and command-line interface share the same debate engine.
 
-The AI Debate Simulator is a Flask-based web application that uses the Gemini API to generate debates on user-provided topics. Users can input a topic (e.g., "AI in Education"), and the app creates a multi-round debate between a confident optimist and a critical skeptic. The arguments are displayed in a clean, styled interface, making it easy to explore AI-driven argumentation.
+## Run locally
 
-### Features
-- **Topic-Based Debates**: Enter any topic to generate a debate.
-- **Two Personas**: Features a confident optimist and a critical skeptic.
-- **Multi-Round Debates**: Generates 3 rounds of back-and-forth arguments by default.
-- **User-Friendly Interface**: Built with HTML and CSS for a clean, responsive design.
-- **Extensible**: Easily add more personas or adjust the number of rounds.
+```bash
+git clone https://github.com/regvedpande/ai-debate-simulator.git
+cd ai-debate-simulator
+python -m venv .venv
+# Activate .venv using your shell's activation command
+pip install -r requirements.txt
+export GEMINI_API_KEY="your-local-key"
+# Optionally set GEMINI_MODEL to an available model ID
+python app.py
+```
 
-## Demo
-A live demo is available at [https://ai-debate-simulator-demo.vercel.app](https://ai-debate-simulator-demo.vercel.app).  
-*(Replace the above link with your actual deployment URL if available.)*
+Open http://127.0.0.1:5000. On Windows PowerShell set the API key with `$env:GEMINI_API_KEY = "your-local-key"`. Never commit API keys.
 
-## Installation
+## Architecture
 
-### Prerequisites
-- Python 3.8 or higher
-- A Gemini API key from [Google AI Studio](https://aistudio.google.com/)
-- Git (optional, for cloning the repo)
+```mermaid
+flowchart LR
+  UI[Flask form] --> Engine[Debate engine]
+  CLI[CLI] --> Engine
+  Engine --> Model[Gemini API]
+  Model --> Engine
+  Engine --> UI
+```
 
-### Steps
-1. **Clone the Repository**
-   ```bash
-   git clone https://github.com/username/ai-debate-simulator.git
-   cd ai-debate-simulator
-   ```
-   *(Replace `username` with your GitHub username.)*
+- [Debate engine](debate_simulator.py): alternating personas and prior-argument context.
+- [Web app](app.py): input checks, safe error messages and rendered results.
+- [Tests](test_debate.py): round ordering and missing/invalid input.
+- [Interface](templates/index.html): responsive comparison of arguments.
 
-2. **Set Up a Virtual Environment**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: .\venv\Scripts\activate
-   ```
+```bash
+python -m unittest test_debate.py
+```
 
-3. **Install Dependencies**
-   Create a `requirements.txt` file with the following content:
-   ```bash
-   flask==2.3.3
-   requests==2.32.3
-   python-dotenv==1.0.1
-   ```
-   Then install the dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+A Gemini API key and supported model are required for live generation. Responses can be inaccurate and should not be treated as verified facts.
 
-4. **Set Up the Gemini API Key**
-   Create a `.env` file in the project root and add your Gemini API key:
-   ```bash
-   GEMINI_API_KEY=your-api-key-here
-   ```
-   Replace `your-api-key-here` with your actual Gemini API key.
-
-5. **Run the Application**
-   ```bash
-   python app.py
-   ```
-   The app will run on `http://127.0.0.1:5000`. Open this URL in your browser.
-
-## Usage
-1. Navigate to `http://127.0.0.1:5000` in your browser.
-2. Enter a debate topic (e.g., "AI in Education").
-3. Click "Start Debate" to generate a 3-round debate between the optimist and skeptic.
-4. View the arguments displayed in styled cards.
-
-## Technologies Used
-- **Python**: Core programming language.
-- **Flask**: Web framework for the app.
-- **Gemini API**: For generating debate arguments.
-- **HTML/CSS**: For the frontend interface.
-
-## Contributing
-Contributions are welcome! To contribute:
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature/your-feature`).
-3. Make your changes and commit (`git commit -m "Add your feature"`).
-4. Push to your branch (`git push origin feature/your-feature`).
-5. Open a pull request.
-
-## Contact
-For questions, suggestions, or issues, feel free to reach out:  
-📧 Email: [regregd@outlook.com](mailto:regregd@outlook.com)
-
-## License
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
----
+[MIT license](LICENSE)
