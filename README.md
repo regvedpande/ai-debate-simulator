@@ -1,8 +1,21 @@
+![Dialectic — AI ARGUMENT LAB](docs/portfolio/cover.svg)
+
 # Dialectic | AI Debate Simulator
 
-**Python · Flask · Gemini API**
+`Python` &nbsp; `Flask` &nbsp; `Gemini API`
 
 A focused argument lab that presents contrasting AI-generated perspectives across three rounds. The Flask UI and command-line interface share the same debate engine.
+
+[Run locally](#run-locally) · [Architecture](#architecture) · [Portfolio](https://github.com/regvedpande)
+
+---
+
+## At a glance
+
+| AI application | What to explore |
+| :--- | :--- |
+| **Alternating personas** | Context-aware rounds |
+| **Tested orchestration** | See the implementation and project-specific notes below. |
 
 ## Run locally
 
@@ -42,3 +55,7 @@ python -m unittest test_debate.py
 A Gemini API key and supported model are required for live generation. Responses can be inaccurate and should not be treated as verified facts.
 
 [MIT license](LICENSE)
+
+---
+
+<sub>Regved Pande · [Engineering portfolio](https://github.com/regvedpande)</sub>
